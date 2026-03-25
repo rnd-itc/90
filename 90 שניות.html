@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>٩٠ ثانية في الملجأ — دليل موسع للوالدين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg1:#fff7ed;--bg2:#e0f2fe;--card:#ffffff;--ink:#1e293b;--muted:#475569;--blue:#38bdf8;--teal:#14b8a6;--yellow:#f59e0b;--red:#ef4444;--soft:#f8fafc;--shadow:0 10px 24px rgba(15,23,42,.08);}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{font-family:'Cairo',sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);overflow-y:auto}
+  .container{max-width:860px;margin:auto;min-height:100vh;padding:16px 16px 120px}
+  .hero,.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow)}
+  .hero{padding:20px;margin-bottom:14px;background:linear-gradient(135deg,#ffffff 0%,#fff7ed 45%,#ecfeff 100%)}
+  .title{font-size:30px;font-weight:900;margin:0 0 8px;line-height:1.2}
+  .lead{color:var(--muted);line-height:1.9;font-size:16px}
+  .card{padding:18px;margin-bottom:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .age{background:#f1f5f9;color:#0f172a}
+  .age.active{outline:3px solid var(--blue)}
+  button{padding:12px 14px;border:none;border-radius:12px;margin-top:10px;cursor:pointer;font-weight:800;font-size:15px;font-family:'Cairo',sans-serif}
+  .primary{background:var(--blue);color:white}.secondary{background:var(--teal);color:white}.ghost{background:#e2e8f0;color:#0f172a}.danger{background:var(--red);color:white}
+  .timer{font-size:34px;font-weight:900;margin-bottom:10px;direction:ltr;display:inline-block}
+  .subTitle{font-size:22px;font-weight:900;margin:0 0 10px}
+  .stage{background:var(--soft);border-right:6px solid var(--blue);padding:14px;border-radius:14px;margin-bottom:10px}
+  .stage.active{background:#e0f2fe;border-right-color:var(--teal)}
+  .note{background:#fef3c7;padding:12px;border-radius:12px;margin-top:10px;line-height:1.9}
+  .warn{background:#fee2e2;padding:12px;border-radius:12px;margin-top:10px;line-height:1.9}
+  .why{background:#ecfeff;padding:12px;border-radius:12px;margin-top:10px;line-height:1.9}
+  details{margin-top:10px;background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+  summary{cursor:pointer;font-weight:900;color:#0f172a}
+  .spacer{height:90px}
+  .tag{display:inline-block;font-size:13px;font-weight:900;background:#e0f2fe;color:#075985;padding:6px 10px;border-radius:999px;margin-bottom:10px}
+  .sos{position:fixed;left:14px;bottom:14px;z-index:10;box-shadow:var(--shadow)}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="tag">نسخة كاملة • موسعة • موجَّهة</div>
+    <div class="title">٩٠ ثانية في الملجأ</div>
+    <div class="lead">هذا دليل للحظة الحقيقية: إنذار، الطفل خائف، أحياناً الشريك/ة متوتر/ة أيضاً، ولا وقت للتفكير. هنا تحصلون على توجيه واضح حسب سن الطفل، مع شرح مفصّل لما تفعلونه، وكيف، ولماذا يساعد الآن.</div>
+  </div>
+
+  <div id="home" class="card">
+    <div class="subTitle">اختاروا وضع العمل</div>
+    <div class="lead"><b>الوضع السريع</b> مخصص للإنذار ذاته. <b>الوضع الكامل</b> للتحضير المسبق أو للاستخدام الفوري حين تحتاجون توجيهاً أكثر.</div>
+    <div class="row">
+      <button class="secondary" onclick="quickMode()">⚡ الوضع السريع — شاشة واحدة</button>
+      <button class="primary" onclick="start()">🧠 الوضع الكامل — مع توجيه مفصل</button>
+    </div>
+    <div class="subTitle" style="margin-top:18px">اختاروا سن الطفل/ة</div>
+    <div class="row">
+      <button class="age active" onclick="setAge('young',event)">٢-٥</button>
+      <button class="age" onclick="setAge('school',event)">٦-١٠</button>
+      <button class="age" onclick="setAge('teen',event)">١١-١٨</button>
+    </div>
+    <div class="why"><b>لماذا يهمّ السن؟</b><br>الطفل الصغير يحتاج أساساً الجسد والتواصل، وطفل المدرسة يحتاج توجيهاً واضحاً ومهمة صغيرة، والمراهق/ة يحتاج حضوراً محترماً دون إثقال بالكلام.</div>
+  </div>
+
+  <div id="view"></div>
+  <div class="spacer"></div>
+</div>
+
+<button class="sos danger" onclick="quickMode()">وضع سريع</button>
+
+<script>
+var age='young';
+var t=90,timer=null;
+var data={
+  young:{
+    title:'الأطفال الصغار ٢-٥',
+    line:'أنا معك. ندخل معاً الآن.',
+    act:'احتضان / يد / تنفس معاً',
+    control:'قبل الحديث للطفل — زفير طويل واحد، كتفان منخفضتان، صوت بطيء.',
+    partner:'أحد يقود الطفل جسدياً للملجأ، والآخر يحافظ على التواصل والصوت الهادئ.',
+    boom:'سمعنا دوياً. نحن في مكان آمن. أنا معك.',
+    expand:{
+      stage1:'خذوا يده أو احملوه، تحركوا فوراً، وقولوا جملة واحدة تتكرر. لا تفتحوا حواراً طويلاً.',
+      why1:'حين يكون الطفل مغموراً بالانفعالات، كثرة الكلام تزيد الارتباك. القيادة الجسدية والصوت الثابت يمنحان الأمان.',
+      stage2:'احتضنوه بإحكام، ضعوا يداً على ظهره أو كتفه، وتنفسوا بصوت: شهيق... زفير...',
+      why2:'اللمس العميق والإيقاع الثابت يساعدان الجهاز العصبي على الهبوط من مستوى الاستثارة العالي.',
+      stage3:'اعرضوا مرساة صغيرة: بطانية، دمية، يد، أو الجلوس بإحكام معاً.',
+      why3:'الهدف ليس إزالة الخوف فوراً، بل مساعدة الطفل على قضاء هذه الدقائق وهو محتضَن.'
+    }
+  },
+  school:{
+    title:'المدرسة الابتدائية ٦-١٠',
+    line:'نحن في مكان آمن. لنتنفس معاً.',
+    act:'عد الأنفاس / الانتباه للأصوات / مهمة صغيرة',
+    control:'إبطاء الصوت، عدم الإكثار من التفسيرات، عدم الذعر الصوتي من الأدوية.',
+    partner:'أحد يعطي الطفل دوراً صغيراً، والآخر يعكس الأمان: نحن هنا معاً.',
+    boom:'هيا لنلاحظ — هل هو قوي أم خفيف؟ قريب أم بعيد؟',
+    expand:{
+      stage1:'ادخلوا الملجأ وأعطوا توجيهاً واضحاً: الآن نجلس هنا، نمسك الأيدي، ونتنفس.',
+      why1:'التوجيه الواضح يقلل الفوضى. الطفل يعرف ماذا يفعل بدلاً من البقاء في الخوف فقط.',
+      stage2:'أعطوا مهمة صغيرة: عدّ ٣ أنفاس، إمساك وسادة، أو ملاحظة إن كان الدوي قوياً أم خفيفاً.',
+      why2:'مهمة بسيطة تعيد إحساس السيطرة وتساعد الدماغ على الانتقال من الذعر إلى الملاحظة.',
+      stage3:'أعيدوا له خياراً صغيراً: أين يجلس، بجانب من، هل يشرب ماءً.',
+      why3:'خيار صغير وسط موقف كبير يعيد الكفاءة ويقلل الشعور بالعجز.'
+    }
+  },
+  teen:{
+    title:'المراهق/ة ١١-١٨',
+    line:'أنا معك. لا داعي للكلام.',
+    act:'خيار صغير: الجلوس / ماء / تنفس / صمت',
+    control:'لا تفسّروا الصمت أو التوتر كوقاحة. هذه أولاً استجابة للضغط.',
+    partner:'حضور هادئ، بلا جدال وبلا إثقال بالكلام.',
+    boom:'لا داعي للحديث. سنعبرها معاً فقط. إذا أردت — لنلاحظ هل هو قريب أم بعيد.',
+    expand:{
+      stage1:'ادخلوا الملجأ دون الانجرار لنقاش. لا بنبرة آمرة، ولا بنبرة طفولية.',
+      why1:'المراهقون أيضاً يحتاجون إطاراً واضحاً في الطوارئ، لكن دون المساس بكرامتهم.',
+      stage2:'اعرضوا خياراً بدلاً من الإجبار: ماء، جلوس، صمت، نفس واحد معاً.',
+      why2:'الخيار يحافظ على إحساس الاستقلالية، وهو أمر بالغ الأهمية في هذا السن.',
+      stage3:'انقلوا حضوراً هادئاً: أنا هنا. لا تنبشوا ولا تجبروا على حديث أثناء الإنذار.',
+      why3:'القرب غير المتطفل يقلل الوحدة دون تضخيم المقاومة.'
+    }
+  }
+};
+
+function setAge(a,e){
+  age=a;
+  document.querySelectorAll('.age').forEach(function(b){b.classList.remove('active');});
+  if(e&&e.target)e.target.classList.add('active');
+}
+function start(){
+  t=90;if(timer)clearInterval(timer);renderFull();
+  window.scrollTo({top:0,behavior:'smooth'});
+  timer=setInterval(function(){t--;update();if(t<=0)clearInterval(timer);},1000);
+}
+function update(){
+  var el=document.getElementById('timer');if(el)el.innerText=t;
+  var stages=document.querySelectorAll('.stage');
+  stages.forEach(function(s){s.classList.remove('active');});
+  if(t>60){if(stages[0])stages[0].classList.add('active');}
+  else if(t>30){if(stages[1])stages[1].classList.add('active');}
+  else{if(stages[2])stages[2].classList.add('active');}
+}
+function block(title,doText,whyText){
+  return '<details><summary>'+title+'</summary>'
+    +'<div style="margin-top:10px"><b>كيف نفعل ذلك فعلياً:</b><br>'+doText+'</div>'
+    +'<div class="why"><b>لماذا يساعد ذلك الآن:</b><br>'+whyText+'</div></details>';
+}
+function renderFull(){
+  var d=data[age];
+  document.getElementById('home').style.display='none';
+  document.getElementById('view').innerHTML=
+    '<div class="card">'
+    +'<div class="subTitle" style="font-size:24px">'+d.title+'</div>'
+    +'<div class="timer" id="timer">'+t+'</div>'
+    +'<div class="lead">هذا التسلسل الكامل للحظة الإنذار: الطفل، الوالد مع نفسه، وبين الزوجين.</div>'
+    +'<div class="stage active"><b>٠-٣٠ ثانية | الأمان والتواصل أولاً</b><br>'
+    +'<div style="margin-top:6px"><b>ماذا نقول:</b> '+d.line+'</div>'
+    +block('توسّع: ماذا نفعل تحديداً في هذه المرحلة؟',d.expand.stage1,d.expand.why1)+'</div>'
+    +'<div class="stage"><b>٣٠-٦٠ ثانية | نخفّض الفيضان</b><br>'
+    +'<div style="margin-top:6px"><b>ماذا نفعل:</b> '+d.act+'</div>'
+    +block('توسّع: كيف نفعل ذلك فعلياً؟',d.expand.stage2,d.expand.why2)+'</div>'
+    +'<div class="stage"><b>٦٠-٩٠ ثانية | نعيد شعوراً صغيراً بالسيطرة</b><br>'
+    +'<div style="margin-top:6px"><b>ما الهدف:</b> توجيه صغير واستمرارية</div>'
+    +block('توسّع: كيف نعيد شعور السيطرة؟',d.expand.stage3,d.expand.why3)+'</div>'
+    +'<div class="note"><b>كيف نتعامل مع الأدوية في الوقت الفعلي</b><br>'+d.boom
+    +block('توسّع: كيف نستخدم الفضول الفسيولوجي؟',
+      'وجّهوا الانتباه لتفاصيل بسيطة: قوي/خفيف، قريب/بعيد، متواصل/متقطع. لا يلزم إجابة مثالية.',
+      'الانتقال إلى ملاحظة التفاصيل يساعد الدماغ على الخروج من الذعر الكامل إلى شيء أكثر تنظيماً.')+'</div>'
+    +'<div class="card" style="padding:14px;margin-top:10px;background:#f8fafc">'
+    +'<h3 style="margin:0 0 8px">ماذا يفعل الوالد مع نفسه أثناء الإنذار؟</h3>'
+    +'<div class="lead">'+d.control+'</div>'
+    +block('توسّع: كيف يضبط الوالد نفسه فعلياً؟',
+      'التوقف لثانية، زفير طويل، إرخاء الفك والكتفين، واتخاذ قرار مسبق بجملة واحدة فقط.',
+      'الطفل يقرأ جهاز العصب للوالد. الصوت والإيقاع وتعابير الوجه تؤثر عليه كثيراً.')+'</div>'
+    +'<div class="card" style="padding:14px;margin-top:10px;background:#f8fafc">'
+    +'<h3 style="margin:0 0 8px">ماذا نفعل مع الشريك/ة؟</h3>'
+    +'<div class="lead">'+d.partner+'</div>'
+    +block('توسّع: كيف نتنسق دون تعقيد؟',
+      'توزيع بسيط للأدوار: أحد يقود الأمان، والآخر يحافظ على التواصل. لا نصحّح بعضنا أمام الطفل.',
+      'حين يشعّ كلا الوالدين بالفوضى أو الجدال، يشعر الطفل بأن المنظومة التي تحميه غير مستقرة.')+'</div>'
+    +'<div class="warn"><b>ما لا نفعله في هذا الوقت</b><br>'
+    +'لا محاضرات. لا أخبار. لا "لا داعي للخوف". لا جدال بين الوالدين. لا محاولة لإيقاف خوف الطفل فوراً.</div>'
+    +'<button class="ghost" onclick="resetApp()">العودة للشاشة الرئيسية</button></div>';
+}
+function quickMode(){
+  var d=data[age];if(timer)clearInterval(timer);
+  document.getElementById('home').style.display='none';
+  document.getElementById('view').innerHTML=
+    '<div class="card"><div class="subTitle" style="font-size:22px">الوضع السريع</div>'
+    +'<div><b>جملة:</b> '+d.line+'</div><br>'
+    +'<div><b>فعل:</b> '+d.act+'</div><br>'
+    +'<div><b>الوالد مع نفسه:</b> '+d.control+'</div><br>'
+    +'<div><b>بين الوالدين:</b> '+d.partner+'</div><br>'
+    +'<div class="note"><b>الأدوية:</b> '+d.boom+'</div>'
+    +'<div class="warn">أقل كلاماً — أكثر حضوراً، توجيهاً، وصوتاً ثابتاً.</div>'
+    +'<button class="ghost" onclick="resetApp()">العودة للشاشة الرئيسية</button></div>';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetApp(){
+  if(timer)clearInterval(timer);
+  document.getElementById('home').style.display='block';
+  document.getElementById('view').innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
